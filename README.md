@@ -15,13 +15,13 @@ This project is part of a graduate-level course at George Mason University (CS68
 
 ## Reproducing the music recommendation workflow
 
-The notebooks expect a trained `best_model.keras` file and external input data. The trained model is not included in this checkout. The linked report and saved notebook outputs can be viewed without those files.
+The original training notebooks expect local copies of their training datasets and model files. To run inference with the included checkpoints, follow [Run multimodal inference](#run-multimodal-inference).
 
 To run the Spotify integration, set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` in your environment using your own Spotify application. Playlist creation requires authorization from the Spotify account that will receive the playlist.
 
 ## Run multimodal inference
 
-The demo runs all three models locally with a public-domain face crop, synthetic ECG and respiration, and derived sleep-stage percentages. It uses Python 3.11 and three trained models. The physiology and sleep checkpoints are included in the repository.
+The demo runs all three models locally with a public-domain face crop, synthetic ECG and respiration, and derived sleep-stage percentages. Clone the repository to get the three trained models and the sample inputs. Use Python 3.11.
 
 From the repository root, create a virtual environment and install the dependencies:
 
@@ -30,15 +30,15 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-inference.txt
 ```
 
-Place your trained face model at `demo/models/best_model.keras`.
-
-Load model files only from sources you trust. Then run:
+Run the demo:
 
 ```powershell
 .\.venv\Scripts\python.exe Emotion_Detection.py --demo
 ```
 
 Omit `--demo` to use the webcam and input dialogs. Each modality can be skipped. Sleep inference uses the archived notebook's demo scaling because the original training scaler was not saved.
+
+The physiology and sleep checkpoints are stored in `demo/models/`. The face checkpoint stores the original trained weights without optimizer state. The script assembles and verifies the face checkpoint from the files in `demo/models/face/`. All three models run locally.
 
 ### Demo data
 

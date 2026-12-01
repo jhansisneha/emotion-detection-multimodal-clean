@@ -1,14 +1,17 @@
 """Run the CS 688 project using its three saved inference models."""
 
 import argparse
+import hashlib
 from functools import lru_cache
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
 PROJECT_DIR = Path(__file__).resolve().parent
 DEMO_DIR = PROJECT_DIR / "demo"
 MODEL_DIR = DEMO_DIR / "models"
+FACE_MODEL_SHA256 = "fb3ba56d43acb63fe85f1fd5443724af35dba1b03e69e9eeba5393868ca2cada"
 SLEEP_FEATURES = ("prop_W", "prop_1", "prop_2", "prop_3", "prop_4", "prop_R")
 SLEEP_LABELS = ("happiness", "sadness", "anger", "surprise", "fear")
 FACE_LABELS = ("Angry", "Disgust", "Fear", "Happy", "Neutral", "Sad", "Surprise")
@@ -34,7 +37,27 @@ MODALITIES = {
 def load_face_model():
     from tensorflow.keras.models import load_model
 
-    return load_model(MODEL_DIR / "best_model.keras", compile=False)
+    local_model = MODEL_DIR / "best_model.keras"
+    if local_model.is_file():
+        return load_model(local_model, compile=False)
+
+    parts = sorted((MODEL_DIR / "face").glob("part-*.bin"))
+    if not parts:
+        raise FileNotFoundError("The tracked face model files are missing from demo/models/face.")
+
+    # Keras loads a complete archive. Assemble the tracked pieces in a temporary directory.
+    with TemporaryDirectory(prefix="emotion-face-model-") as temp:
+        model_path = Path(temp) / local_model.name
+        digest = hashlib.sha256()
+        with model_path.open("wb") as model_file:
+            for part in parts:
+                data = part.read_bytes()
+                model_file.write(data)
+                digest.update(data)
+        if digest.hexdigest() != FACE_MODEL_SHA256:
+            raise OSError("The face model is incomplete or damaged. Restore demo/models/face from GitHub.")
+
+        return load_model(model_path, compile=False)
 
 
 @lru_cache(maxsize=1)

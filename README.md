@@ -47,8 +47,12 @@ The physiology and sleep checkpoints are stored in `demo/models/`. The face chec
 
 ### Screenshots
 
-These screenshots show the original project evaluation on 24 records.
+The [evaluation notebook](TestingScript.ipynb) reports **50.0%** for face-only analysis (12 of 24 correct) and **58.3%** for multimodal analysis (14 of 24 correct). The multimodal run combined facial expression scores with physiological and sleep signals, which can provide additional information when a facial expression is ambiguous.
 
-| Run with 50% accuracy | Run with 58% accuracy |
+The reported scores differ by **8.3 percentage points**. The runs used different 24-record inputs with different label distributions. In the multimodal run, 15 of 24 records were labeled *Stressed*, so predicting that label for every record would have scored 62.5%. Establishing a statistically significant improvement from adding modalities would require testing both approaches on the same held-out records.
+
+FER-2013, the facial model’s training dataset, also has uneven demographic representation. An independent analysis using FairFace estimated that **66.7%** of the FER-2013 subset it examined was classified as White. This limits how confidently the facial model can be expected to generalize across groups. The project evaluation did not measure accuracy by demographic group, so the effect of that imbalance on these scores is unknown. [Demographic analysis of FER-2013](https://cs.earlham.edu/~charliep/seniors/martin.pdf#page=3)
+
+| Face only · 50.0% | Multimodal · 58.3% |
 | --- | --- |
-| ![Original evaluation output showing 50% accuracy](docs/screenshots/evaluation-50.png) | ![Original evaluation output showing 58% accuracy](docs/screenshots/evaluation-58.png) |
+| ![Face-only evaluation with 12 of 24 correct](docs/screenshots/evaluation-50.png) | ![Multimodal evaluation with 14 of 24 correct](docs/screenshots/evaluation-58.png) |

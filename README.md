@@ -21,7 +21,7 @@ To run the Spotify integration, set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECR
 
 ## Run multimodal inference
 
-The demo runs all three models locally with a public-domain face crop, synthetic ECG and respiration, and derived sleep-stage percentages. It requires Python 3.11 and the three trained model files.
+The demo runs all three models locally with a public-domain face crop, synthetic ECG and respiration, and derived sleep-stage percentages. It uses Python 3.11 and three trained models. The physiology and sleep checkpoints are included in the repository.
 
 From the repository root, create a virtual environment and install the dependencies:
 
@@ -30,11 +30,7 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-inference.txt
 ```
 
-Place the trained files in `demo/models/`:
-
-- `best_model.keras`
-- `best_emotion_model.pth`
-- `multi_label_model.joblib`
+Place your trained face model at `demo/models/best_model.keras`.
 
 Load model files only from sources you trust. Then run:
 

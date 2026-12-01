@@ -15,5 +15,6 @@ sleep-edf-database-expanded-*/
 __pycache__/
 *.joblib
 .venv/
-/demo/models/
 !/demo/sleep-stage-percentages.csv
+!/demo/models/best_emotion_model.pth
+!/demo/models/multi_label_model.joblib

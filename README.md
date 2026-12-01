@@ -45,6 +45,18 @@ The physiology and sleep checkpoints are stored in `demo/models/`. The face chec
 - `demo/face-sample.png` is cropped from a [public-domain NASA photograph of Eileen Collins distributed by scikit-image](https://scikit-image.org/docs/0.25.x/api/skimage.data.html#skimage.data.astronaut).
 - `demo/sleep-stage-percentages.csv` contains six derived sleep-stage percentage columns. Contains information from [Sleep-EDF Database Expanded v1.0.0](https://physionet.org/content/sleep-edfx/1.0.0/), available under the [Open Data Commons Attribution License v1.0](https://physionet.org/content/sleep-edfx/view-license/1.0.0/).
 
+### Example runs
+
+The screenshots below show the actual inference output in a documentation viewer.
+
+**Full multimodal demo.** Run `Emotion_Detection.py --demo` to use the included face crop, synthetic physiology, and Sleep-EDF data. This example returned **Happy**.
+
+![Application run with face, physiology, and sleep scores followed by the Happy result](docs/screenshots/run-full-demo.jpg)
+
+**Manual-input example.** With the webcam skipped, this run used ECG and respiration pairs `0.85, 0.65; 0.90, 0.67; 0.80, 0.64` and sleep-stage percentages `10, 5, 40, 10, 10, 25` in Wake, NREM 1–4, and REM order. The example values were supplied automatically to the input prompts. This run returned **Relaxed**.
+
+![Application run with physiology and sleep scores followed by the Relaxed result](docs/screenshots/run-manual-inputs.jpg)
+
 ### Screenshots
 
 The [evaluation notebook](TestingScript.ipynb) reports **50.0%** for face-only analysis (12 of 24 correct) and **58.3%** for multimodal analysis (14 of 24 correct). The multimodal run combined facial expression scores with physiological and sleep signals, which can provide additional information when a facial expression is ambiguous.

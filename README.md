@@ -21,29 +21,38 @@ To run the Spotify integration, set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECR
 
 ## Run multimodal inference
 
-The inference script was tested with Python 3.11 on Windows. From the repository root, create a virtual environment and install the dependencies:
+The demo runs all three models locally with a public-domain face crop, synthetic ECG and respiration, and derived sleep-stage percentages. It requires Python 3.11 and the three trained model files.
+
+From the repository root, create a virtual environment and install the dependencies:
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-inference.txt
 ```
 
-Copy your project's trained artifacts and reference data into these paths relative to the repository root:
+Place the trained files in `demo/models/`:
 
-```text
-best_model.keras
-best_emotion_model.pth
-fer-2013/test/happy/*.jpg
-sleep-edf-database-expanded-1.0.0-20241127T213628Z-001/
-  sleep-edf-database-expanded-1.0.0/
-    multi_label_model.joblib
-    aggregated_sleep_data.csv
-```
+- `best_model.keras`
+- `best_emotion_model.pth`
+- `multi_label_model.joblib`
 
-Load model files only from sources you trust. The FER-2013 image is used only by the demo. The demo also uses synthetic physiology and a row from the Sleep-EDF reference data.
+Load model files only from sources you trust. Then run:
 
 ```powershell
 .\.venv\Scripts\python.exe Emotion_Detection.py --demo
 ```
 
 Omit `--demo` to use the webcam and input dialogs. Each modality can be skipped. Sleep inference uses the archived notebook's demo scaling because the original training scaler was not saved.
+
+### Demo data
+
+- `demo/face-sample.png` is cropped from a [public-domain NASA photograph of Eileen Collins distributed by scikit-image](https://scikit-image.org/docs/0.25.x/api/skimage.data.html#skimage.data.astronaut).
+- `demo/sleep-stage-percentages.csv` contains six derived sleep-stage percentage columns. Contains information from [Sleep-EDF Database Expanded v1.0.0](https://physionet.org/content/sleep-edfx/1.0.0/), available under the [Open Data Commons Attribution License v1.0](https://physionet.org/content/sleep-edfx/view-license/1.0.0/).
+
+### Screenshots
+
+These screenshots show the original project evaluation on 24 records.
+
+| Run with 50% accuracy | Run with 58% accuracy |
+| --- | --- |
+| ![Original evaluation output showing 50% accuracy](docs/screenshots/evaluation-50.png) | ![Original evaluation output showing 58% accuracy](docs/screenshots/evaluation-58.png) |

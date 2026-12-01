@@ -7,10 +7,8 @@ from pathlib import Path
 import numpy as np
 
 PROJECT_DIR = Path(__file__).resolve().parent
-SLEEP_DATA_DIR = (
-    PROJECT_DIR / "sleep-edf-database-expanded-1.0.0-20241127T213628Z-001"
-    / "sleep-edf-database-expanded-1.0.0"
-)
+DEMO_DIR = PROJECT_DIR / "demo"
+MODEL_DIR = DEMO_DIR / "models"
 SLEEP_FEATURES = ("prop_W", "prop_1", "prop_2", "prop_3", "prop_4", "prop_R")
 SLEEP_LABELS = ("happiness", "sadness", "anger", "surprise", "fear")
 FACE_LABELS = ("Angry", "Disgust", "Fear", "Happy", "Neutral", "Sad", "Surprise")
@@ -36,7 +34,7 @@ MODALITIES = {
 def load_face_model():
     from tensorflow.keras.models import load_model
 
-    return load_model(PROJECT_DIR / "best_model.keras", compile=False)
+    return load_model(MODEL_DIR / "best_model.keras", compile=False)
 
 
 @lru_cache(maxsize=1)
@@ -60,7 +58,7 @@ def load_lstm_model():
 
     # The bundled checkpoint contains a fitted scikit-learn scaler as well as weights.
     checkpoint = torch.load(
-        PROJECT_DIR / "best_emotion_model.pth", map_location="cpu", weights_only=False,
+        MODEL_DIR / "best_emotion_model.pth", map_location="cpu", weights_only=False,
     )
     model = EmotionLSTM()
     model.load_state_dict(checkpoint["model_state_dict"])
@@ -71,9 +69,7 @@ def load_lstm_model():
 def load_sleep_reference():
     import pandas as pd
 
-    return pd.read_csv(SLEEP_DATA_DIR / "aggregated_sleep_data.csv").loc[
-        :, list(SLEEP_FEATURES)
-    ]
+    return pd.read_csv(DEMO_DIR / "sleep-stage-percentages.csv", usecols=list(SLEEP_FEATURES))
 
 
 @lru_cache(maxsize=1)
@@ -81,7 +77,7 @@ def load_sleep_model():
     import joblib
     from sklearn.preprocessing import StandardScaler
 
-    model = joblib.load(SLEEP_DATA_DIR / "multi_label_model.joblib")
+    model = joblib.load(MODEL_DIR / "multi_label_model.joblib")
     # The training scaler was never exported. Use the archived notebook's demo scaling.
     return model, StandardScaler().fit(load_sleep_reference())
 
@@ -261,15 +257,12 @@ def run_emotion_detection(parent=None):
 def run_demo():
     import cv2
 
-    images = PROJECT_DIR / "fer-2013" / "test" / "happy"
-    face_path = min(images.glob("*.jpg"), default=None)
-    if face_path is None:
-        raise FileNotFoundError(f"No sample face image found in {images}")
+    face_path = DEMO_DIR / "face-sample.png"
     face = cv2.imdecode(np.frombuffer(face_path.read_bytes(), np.uint8), cv2.IMREAD_GRAYSCALE)
     if face is None:
         raise ValueError(f"Could not decode {face_path.name}")
 
-    print("Demo: FER-2013 image, synthetic physiology, and a Sleep-EDF record.")
+    print("Demo: NASA portrait crop, synthetic physiology, and a Sleep-EDF record.")
     time = np.arange(256, dtype=np.float64) / 700
     physiology = np.column_stack((0.8 * np.sin(2 * np.pi * 1.2 * time),
                                   0.6 * np.sin(2 * np.pi * 0.25 * time)))
@@ -285,9 +278,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--demo", action="store_true", help="Run all three models on sample inputs.")
     args = parser.parse_args()
-    if args.demo:
-        return 0 if run_demo() else 1
-    run_emotion_detection()
+    try:
+        if args.demo:
+            return 0 if run_demo() else 1
+        run_emotion_detection()
+    except FileNotFoundError as error:
+        parser.exit(1, f"{error}\nSee the README for demo model setup.\n")
     return 0
 
 

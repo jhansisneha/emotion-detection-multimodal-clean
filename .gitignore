@@ -13,3 +13,5 @@ sleep-edf-database-expanded-*/
 # Jupyter auto folders
 .ipynb_checkpoints/
 __pycache__/
+*.joblib
+.venv/
